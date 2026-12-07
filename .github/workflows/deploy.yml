@@ -1,0 +1,39 @@
+name: Deploy site
+
+# Publishes the main site to the root of the gh-pages branch
+# after every push (merge) into main.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Publish to gh-pages
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: dist
+          branch: gh-pages
+          # Keep PR previews when the main site is updated
+          clean-exclude: pr-preview
+          # Rebase instead of force-push so preview commits are not lost
+          force: false

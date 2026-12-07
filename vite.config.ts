@@ -5,6 +5,8 @@ import { defineConfig } from "vite"
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Relative paths so the same build works at the site root and in PR previews
+  base: "./",
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
