@@ -33,6 +33,9 @@ jobs:
         run: |
           npm ci
           npm run build
+          # .nojekyll is only needed at the site root; inside a preview the
+          # removal step skips dotfiles and would leave an empty folder behind
+          rm -f dist/.nojekyll
 
       - name: Deploy or remove preview
         uses: rossjrw/pr-preview-action@v1
