@@ -1,108 +1,101 @@
-import { useState, type FormEvent } from "react"
-
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
+import { useState } from "react"
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Separator } from "@/components/ui/separator"
+  LockRegular,
+  MailRegular,
+  MapPinRegular,
+  NotificationRegular,
+  Settings3Regular,
+  User3Regular,
+} from "@mingcute/react/core-regular"
 
-type Profile = { name: string; email: string }
-
-function getInitials(name: string) {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("")
-}
+import { AccountTab } from "@/components/profile/account-tab"
+import { NotificationsTab } from "@/components/profile/notifications-tab"
+import { ProfileTab } from "@/components/profile/profile-tab"
+import { SecurityTab } from "@/components/profile/security-tab"
+import {
+  getFullName,
+  getInitials,
+  initialProfile,
+  roles,
+  type Profile,
+} from "@/components/profile/types"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
+import { Toaster } from "@/components/ui/sonner"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 function App() {
-  const [profile, setProfile] = useState<Profile>({
-    name: "Карина Опанасюк",
-    email: "karyna.opanasiuk@example.com",
-  })
-  const [draft, setDraft] = useState<Profile>(profile)
-  const [saved, setSaved] = useState(false)
-
-  const isChanged =
-    draft.name.trim() !== profile.name || draft.email.trim() !== profile.email
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const next = { name: draft.name.trim(), email: draft.email.trim() }
-    setProfile(next)
-    setDraft(next)
-    setSaved(true)
-  }
-
-  function update(field: keyof Profile, value: string) {
-    setDraft((current) => ({ ...current, [field]: value }))
-    setSaved(false)
-  }
+  const [profile, setProfile] = useState<Profile>(initialProfile)
+  const fullName = getFullName(profile)
+  const roleLabel = roles.find((role) => role.value === profile.role)?.label
 
   return (
-    <main className="flex min-h-svh items-center justify-center bg-muted/40 p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="flex items-center gap-4">
-          <Avatar className="size-16">
-            <AvatarFallback className="text-xl font-medium">
-              {getInitials(profile.name) || "?"}
+    <main className="min-h-svh bg-muted/40 px-4 py-8 sm:py-12">
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <Avatar className="size-20">
+            {profile.avatarUrl && <AvatarImage src={profile.avatarUrl} alt={fullName} />}
+            <AvatarFallback className="text-2xl">
+              {getInitials(fullName) || "?"}
             </AvatarFallback>
           </Avatar>
-          <div className="min-w-0">
-            <CardTitle className="truncate text-xl">{profile.name}</CardTitle>
-            <CardDescription className="truncate">{profile.email}</CardDescription>
+          <div className="flex min-w-0 flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="font-heading text-2xl font-semibold">{fullName}</h1>
+              <Badge>Pro</Badge>
+              <Badge variant="outline">Пошту підтверджено</Badge>
+            </div>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+              {roleLabel && <span>{roleLabel}</span>}
+              <span className="flex items-center gap-1">
+                <MailRegular size={16} />
+                {profile.email}
+              </span>
+              {profile.city && (
+                <span className="flex items-center gap-1">
+                  <MapPinRegular size={16} />
+                  {profile.city}
+                </span>
+              )}
+            </div>
           </div>
-        </CardHeader>
+        </header>
 
-        <Separator />
+        <Tabs defaultValue="profile" className="gap-4">
+          <TabsList className="w-full sm:w-fit">
+            <TabsTrigger value="profile">
+              <User3Regular className="max-sm:hidden" />
+              Профіль
+            </TabsTrigger>
+            <TabsTrigger value="account">
+              <Settings3Regular className="max-sm:hidden" />
+              Акаунт
+            </TabsTrigger>
+            <TabsTrigger value="notifications">
+              <NotificationRegular className="max-sm:hidden" />
+              Сповіщення
+            </TabsTrigger>
+            <TabsTrigger value="security">
+              <LockRegular className="max-sm:hidden" />
+              Безпека
+            </TabsTrigger>
+          </TabsList>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <CardContent className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="name">Ім’я</Label>
-              <Input
-                id="name"
-                name="name"
-                autoComplete="name"
-                required
-                value={draft.name}
-                onChange={(event) => update("name", event.target.value)}
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="email">Пошта</Label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={draft.email}
-                onChange={(event) => update("email", event.target.value)}
-              />
-            </div>
-          </CardContent>
-
-          <CardFooter className="flex items-center justify-between gap-4 border-t py-4">
-            <p className="text-sm text-muted-foreground" aria-live="polite">
-              {saved ? "Зміни збережено" : ""}
-            </p>
-            <Button type="submit" disabled={!isChanged}>
-              Зберегти
-            </Button>
-          </CardFooter>
-        </form>
-      </Card>
+          <TabsContent value="profile">
+            <ProfileTab profile={profile} onSave={setProfile} />
+          </TabsContent>
+          <TabsContent value="account">
+            <AccountTab />
+          </TabsContent>
+          <TabsContent value="notifications">
+            <NotificationsTab />
+          </TabsContent>
+          <TabsContent value="security">
+            <SecurityTab />
+          </TabsContent>
+        </Tabs>
+      </div>
+      <Toaster position="bottom-right" />
     </main>
   )
 }
